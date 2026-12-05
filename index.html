@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#073327">
+  <title>أذكارك</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #faf6ee;
+      --card: #ffffff;
+      --bd: #e4dac7;
+      --tx: #122b24;
+      --mu: #556b64;
+      --em: #073327;
+      --em2: #0b5c47;
+      --gold: #d4af37;
+      --soft: #f4e6b2;
+      --in: #fcfaf5;
+      --danger: #b4233a;
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0c1a15;
+      --card: #13271f;
+      --bd: #27413a;
+      --tx: #e8efe9;
+      --mu: #9bb3a9;
+      --em: #1d5a46;
+      --em2: #5fd1a8;
+      --in: #0f211a;
+      --danger: #ff8a9b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+    }
+
+    html {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: "Tajawal", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--tx);
+      min-height: 100vh;
+      padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--bd);
+      background: var(--card);
+      border-radius: 12px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    button:disabled {
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    button:focus-visible,
+    [tabindex]:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    .wrap {
+      max-width: 720px;
+      margin: auto;
+      padding: 0 12px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: color-mix(in srgb, var(--bg) 94%, transparent);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--bd);
+      padding: 10px 0;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sp {
+      justify-content: space-between;
+    }
+
+    h1 {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--em2);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--in);
+      border: 1px solid var(--bd);
+      padding: 4px;
+      border-radius: 16px;
+      margin-top: 10px;
+    }
+
+    .tabs button {
+      border: 0;
+      background: none;
+      padding: 9px 4px;
+      font-size: 13px;
+      border-radius: 12px;
+    }
+
+    .tabs button[aria-selected="true"] {
+      background: var(--em);
+      color: var(--soft);
+    }
+
+    main {
+      padding: 14px 12px 40px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--bd);
+      border-radius: 20px;
+      padding: 14px;
+    }
+
+    .pill {
+      padding: 6px 12px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+
+    .pill[aria-pressed="true"] {
+      background: var(--em);
+      color: var(--soft);
+      border-color: var(--em);
+    }
+
+    .scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 4px;
+    }
+
+    #tap {
+      position: relative;
+      overflow: hidden;
+      border-radius: 26px;
+      background-color: #073327;
+      color: #faf6ee;
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      padding: 22px 16px;
+      min-height: 380px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      background-image: radial-gradient(rgba(212, 175, 55, 0.12) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    #tap:active {
+      transform: scale(0.995);
+    }
+
+    #tap .top {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--soft);
+    }
+
+    #dhikrText {
+      font-family: "Amiri", serif;
+      font-size: clamp(24px, 6vw, 36px);
+      line-height: 1.8;
+      font-weight: 700;
+    }
+
+    .ringbox {
+      position: relative;
+      width: 200px;
+      height: 200px;
+    }
+
+    .ringbox svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .ringbox circle {
+      fill: none;
+      stroke-width: 9;
+    }
+
+    #ring {
+      stroke: var(--gold);
+      stroke-linecap: round;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+      transition: stroke-dashoffset 0.2s;
+    }
+
+    .ringbox .in {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      gap: 4px;
+    }
+
+    #count {
+      font-size: 56px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #count.pop {
+      animation: pop 0.18s;
+    }
+
+    @keyframes pop {
+      35% {
+        transform: scale(1.12);
+        color: var(--soft);
+      }
+    }
+
+    #ratio {
+      font-size: 12px;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 2px 12px;
+      border-radius: 99px;
+      color: var(--soft);
+    }
+
+    #banner {
+      position: absolute;
+      inset: auto 12px 12px;
+      background: #0b4a39;
+      border: 1px solid var(--gold);
+      border-radius: 16px;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--soft);
+      pointer-events: none;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .hadith {
+      font-family: "Amiri", serif;
+      font-size: 19px;
+      line-height: 2;
+      background: var(--in);
+      border: 1px solid var(--bd);
+      border-radius: 16px;
+      padding: 14px;
+      margin: 10px 0;
+      user-select: text;
+    }
+
+    .src {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--em2);
+      background: var(--in);
+      border: 1px solid var(--bd);
+      padding: 5px 10px;
+      border-radius: 12px;
+    }
+
+    .grid3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat b {
+      display: block;
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--em2);
+    }
+
+    .stat span {
+      font-size: 12px;
+      color: var(--mu);
+    }
+
+    pre {
+      white-space: pre-wrap;
+      font: 12px/1.8 "Tajawal", sans-serif;
+      background: var(--in);
+      border: 1px solid var(--bd);
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 10px;
+      user-select: text;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      background: var(--in);
+      border: 1px solid var(--bd);
+      border-radius: 12px;
+      padding: 10px;
+      margin: 4px 0 10px;
+    }
+
+    label {
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .primary {
+      background: var(--em);
+      color: var(--soft);
+      border-color: var(--em);
+    }
+
+    .danger {
+      color: var(--danger);
+    }
+
+    .dh {
+      display: grid;
+      gap: 8px;
+    }
+
+    .dh .t {
+      font-family: "Amiri", serif;
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1.9;
+    }
+
+    .toast {
+      position: fixed;
+      inset: auto 0 24px;
+      margin: auto;
+      width: max-content;
+      max-width: 90%;
+      background: var(--em);
+      color: var(--soft);
+      padding: 9px 16px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 9;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="row sp">
+        <div><h1>أذكارك</h1></div>
+        <div class="row">
+          <button id="installBtn" hidden>تثبيت التطبيق</button>
+          <button id="themeBtn" aria-label="تبديل الوضع الداكن">الوضع الداكن</button>
+        </div>
+      </div>
+      <div class="tabs" role="tablist">
+        <button role="tab" data-tab="counter" aria-selected="true">العداد</button>
+        <button role="tab" data-tab="lib" aria-selected="false">الموسوعة</button>
+        <button role="tab" data-tab="stats" aria-selected="false">إحصائياتي</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="v-counter" style="display: grid; gap: 14px;">
+      <div class="scroll" id="quick"></div>
+      <div class="card row sp">
+        <div class="row" id="goals"></div>
+        <div class="row">
+          <button id="soundBtn" aria-pressed="true"></button>
+          <button id="vibBtn" aria-pressed="true"></button>
+          <button id="undoBtn">تراجع</button>
+          <button id="resetBtn" class="danger">تصفير</button>
+        </div>
+      </div>
+      <div id="tap" role="button" tabindex="0" aria-label="اضغط للتسبيح، أو Enter أو Space">
+        <div class="top"><span id="cat"></span><span id="goalLbl"></span></div>
+        <h2 id="dhikrText"></h2>
+        <div class="ringbox">
+          <svg viewBox="0 0 210 210" aria-hidden="true">
+            <circle cx="105" cy="105" r="90" stroke="rgba(255,255,255,0.12)" />
+            <circle id="ring" cx="105" cy="105" r="90" />
+          </svg>
+          <div class="in">
+            <div id="count" aria-live="polite" aria-atomic="true">0</div>
+            <div id="ratio"></div>
+          </div>
+        </div>
+        <p id="hint" style="font-size: 13px; opacity: 0.8;">المس أي مكان للتسبيح</p>
+        <div id="banner" hidden>ما شاء الله، بلغت الهدف. يمكنك المتابعة أو التصفير لجولة جديدة.</div>
+      </div>
+      <div class="card">
+        <div class="row sp">
+          <h3 style="font-size: 14px;">الحديث وفضل الذكر</h3>
+          <button id="copyH">نسخ</button>
+        </div>
+        <blockquote id="hadith" class="hadith"></blockquote>
+        <span id="source" class="src"></span>
+      </div>
+    </section>
+
+    <section id="v-lib" hidden style="display: none; gap: 14px;">
+      <div class="card">
+        <h2 style="font-size: 17px; margin-bottom: 10px;">موسوعة الأذكار</h2>
+        <div class="scroll" id="cats"></div>
+      </div>
+      <div id="list" style="display: grid; gap: 12px;"></div>
+    </section>
+
+    <section id="v-stats" hidden style="display: none; gap: 14px;">
+      <div class="grid3">
+        <div class="card stat"><b id="sTotal">0</b><span>إجمالي التسبيحات</span></div>
+        <div class="card stat"><b id="sActive">0</b><span>أذكار بدأتها</span></div>
+        <div class="card stat"><b id="sCustom">0</b><span>أذكار مخصصة</span></div>
+      </div>
+      <div class="card">
+        <div class="row sp">
+          <h3 style="font-size: 14px;">الملخص والنسخ الاحتياطي</h3>
+          <div class="row">
+            <button id="copySum" class="primary">نسخ الملخص</button>
+            <button id="expJson">تصدير نسخة JSON</button>
+            <button id="impJson">استيراد نسخة</button>
+            <button id="resetAll" class="danger">تصفير الكل</button>
+          </div>
+        </div>
+        <input type="file" id="file" accept="application/json" hidden>
+        <pre id="summary"></pre>
+      </div>
+      <div class="card">
+        <h3 style="font-size: 16px; margin-bottom: 10px;">إضافة ذكر مخصص</h3>
+        <form id="form">
+          <label for="fText">نص الذكر *</label>
+          <textarea id="fText" rows="2" maxlength="300" required></textarea>
+          <label for="fGoal">الهدف (من 1 إلى 10000)</label>
+          <input id="fGoal" type="number" min="1" max="10000" value="100" inputmode="numeric">
+          <label for="fSrc">المصدر (اختياري)</label>
+          <input id="fSrc" maxlength="120">
+          <label for="fNote">الفضل أو ملاحظة (اختياري)</label>
+          <textarea id="fNote" rows="2" maxlength="400"></textarea>
+          <button class="primary" type="submit">إضافة وحفظ</button>
+        </form>
+        <div id="customList" style="display: grid; gap: 8px; margin-top: 12px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const MAX = 10000;
+      const C = 2 * Math.PI * 90;
+      const $ = (s) => document.querySelector(s); const $$ = (s) => [...document.querySelectorAll(s)];
+
+      const BASE = [
+        {
+          id: "b1",
+          cat: "التسبيح",
+          t: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+          h: "«مَنْ قَالَ: سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، فِي يَوْمٍ مِائَةَ مَرَّةٍ، حُطَّتْ خَطَايَاهُ وَإِنْ كَانَتْ مِثْلَ زَبَدِ الْبَحْرِ».",
+          src: "البخاري 6405، ومسلم 2691",
+          grade: "متفق عليه",
+          goal: 100
+        },
+        {
+          id: "b2",
+          cat: "التسبيح",
+          t: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ",
+          h: "«كَلِمَتَانِ خَفِيفَتَانِ عَلَى اللِّسَانِ، ثَقِيلَتَانِ فِي الْمِيزَانِ، حَبِيبَتَانِ إِلَى الرَّحْمَنِ».",
+          src: "البخاري 6406، ومسلم 2694",
+          grade: "متفق عليه",
+          goal: 100
+        },
+        {
+          id: "b3",
+          cat: "التسبيح",
+          t: "سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ",
+          h: "«أَحَبُّ الْكَلَامِ إِلَى اللَّهِ أَرْبَعٌ: سُب
